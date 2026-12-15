@@ -117,7 +117,7 @@ const { locale } = useI18n()
         <h2>Wijzigingen in dit privacybeleid</h2>
         <p>We kunnen dit privacybeleid van tijd tot tijd bijwerken, bijvoorbeeld naar aanleiding van wijzigingen in onze werkwijzen of om andere operationele, wettelijke of regelgevende redenen. We plaatsen het herziene privacybeleid op deze website, werken de datum bij ‘Laatst bijgewerkt’ bij en stellen je op de hoogte zoals vereist door de toepasselijke wetgeving.</p>
         <h2>Contact</h2>
-        <p>Als je vragen hebt over hoe we met je privacy omgaan of over dit privacybeleid, of als je een van je rechten wilt uitoefenen, kun je ons e-mailen op seppesnoks@gmail.com. Onze overige contactgegevens vind je via <a href="https://checkout.streetmasters.be/policies/contact-information" target="_blank" rel="noopener">contactgegevensbeleid</a>. Voor de toepassing van de geldende wetgeving inzake gegevensbescherming zijn wij de verwerkingsverantwoordelijke voor je persoonlijke informatie. </p>
+        <p>Als je vragen hebt over hoe we met je privacy omgaan of over dit privacybeleid, of als je een van je rechten wilt uitoefenen, kun je ons e-mailen op info@streetmasters.be. Onze overige contactgegevens vind je via <a href="https://checkout.streetmasters.be/policies/contact-information" target="_blank" rel="noopener">contactgegevensbeleid</a>. Voor de toepassing van de geldende wetgeving inzake gegevensbescherming zijn wij de verwerkingsverantwoordelijke voor je persoonlijke informatie. </p>
       </div>
     </div>
     <div v-else>
@@ -228,7 +228,7 @@ const { locale } = useI18n()
         <h2>Changes to this Privacy Policy</h2>
         <p>We may update this Privacy Policy from time to time, for example in response to changes in our practices or for other operational, legal or regulatory reasons. We will post the revised Privacy Policy on this website, update the "Last updated" date, and notify you as required by applicable law.</p>
         <h2>Contact</h2>
-        <p>If you have questions about how we handle your privacy or about this Privacy Policy, or if you want to exercise any of your rights, you can email us at seppesnoks@gmail.com. You can find our other contact details via the <a href="https://checkout.streetmasters.be/policies/contact-information" target="_blank" rel="noopener">contact information policy</a>. For the purposes of applicable data protection law, we are the data controller of your personal information. </p>
+        <p>If you have questions about how we handle your privacy or about this Privacy Policy, or if you want to exercise any of your rights, you can email us at info@streetmasters.be. You can find our other contact details via the <a href="https://checkout.streetmasters.be/policies/contact-information" target="_blank" rel="noopener">contact information policy</a>. For the purposes of applicable data protection law, we are the data controller of your personal information. </p>
       </div>
     </div>
   </PolicyLayout>
