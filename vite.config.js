@@ -18,6 +18,25 @@ function gtmPlugin(id) {
   return { name: 'gtm', transformIndexHtml: html => html.replace('<!--GTM-->', snippet) }
 }
 
+// Dev only: runs functions/api/review.js so the form behaves like on Cloudflare.
+function reviewFunctionPlugin(env) {
+  return {
+    name: 'review-function',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/review', async (req, res, next) => {
+        if (req.method !== 'POST') return next()
+        const chunks = []
+        for await (const c of req) chunks.push(c)
+        const { onRequestPost } = await import('./functions/api/review.js')
+        const out = await onRequestPost({ request: new Request('http://localhost/api/review', { method: 'POST', body: Buffer.concat(chunks) }), env })
+        res.statusCode = out.status
+        res.end(Buffer.from(await out.arrayBuffer()))
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd())
@@ -32,9 +51,8 @@ export default defineConfig(({ command, mode }) => {
     server: { proxy: {
       '/api/2026-07/graphql.json': { target: `https://${env.SHOPIFY_DOMAIN || 'gamerzone-5174.myshopify.com'}`, changeOrigin: true, headers: { 'X-Shopify-Storefront-Access-Token': env.SHOPIFY_STOREFRONT_TOKEN || 'a4a75b5119e9be166b46cdbe623a7446' } },
       '/api/reviews': { target: 'https://api.judge.me', changeOrigin: true, rewrite: path => { const q = new URLSearchParams(path.split('?')[1]); const d = env.SHOPIFY_DOMAIN || 'gamerzone-5174.myshopify.com'; return `/reviews/reviews_for_widget?${new URLSearchParams({ url: d, shop_domain: d, platform: 'shopify', product_id: q.get('product_id'), per_page: q.get('per_page'), page: q.get('page') })}` } },
-      '/api/review': { target: 'https://judge.me', changeOrigin: true, rewrite: () => '/api/v1/reviews' },
     } },
     define: { 'import.meta.env.VITE_LAUNCH_GATE': JSON.stringify(launchGate) },
-    plugins: [gtmPlugin(gtmId), vue(),tailwindcss(), ...(command === 'serve' ? [vueDevTools()] : [])],
+    plugins: [reviewFunctionPlugin(env), gtmPlugin(gtmId), vue(),tailwindcss(), ...(command === 'serve' ? [vueDevTools()] : [])],
   }
 })
