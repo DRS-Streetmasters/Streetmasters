@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useCartStore } from '../stores/cart'
 import { routerBase } from '../lib/launch'
+import { policies } from '../data/policies'
 
 const router = createRouter({
   history: createWebHistory(routerBase),
@@ -27,6 +28,7 @@ const router = createRouter({
   routes: [
     { path: '/shop', name: 'shop', component: () => import('../views/ShopView.vue') },
     { path: '/shop/:handle', name: 'product', component: () => import('../views/ProductView.vue') },
+    ...policies.map(({ path, title, html }) => ({ path, name: path.slice(1), component: () => import('../views/PolicyView.vue'), props: { title, html } })),
     { path: '/winkelmand', name: 'cart', component: () => import('../views/CartView.vue') },
     { path: '/ordercompleted', name: 'thanks', component: () => import('../views/ThankYouView.vue') },
     {

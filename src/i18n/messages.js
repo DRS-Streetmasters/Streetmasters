@@ -65,6 +65,7 @@ export const messages = {
         terms: 'Algemene Voorwaarden',
         contact: 'Contact',
         copyright: '© 2024 Streetmasters Performance Detailing. All Rights Reserved.',
+        legal: 'Juridische informatie',
       },
       cta: {
         requestQuote: 'Offerte aanvragen',
@@ -274,6 +275,7 @@ export const messages = {
         terms: 'Terms & Conditions',
         contact: 'Contact',
         copyright: '© 2024 Streetmasters Performance Detailing. All Rights Reserved.',
+        legal: 'Legal information',
       },
       cta: {
         requestQuote: 'Request Quote',
