@@ -16,3 +16,10 @@ async function fetchReviews(productGid, page = 1) {
     return res.ok ? await res.json() : null
   } catch { return null }
 }
+
+// Judge.me returns the text as HTML (body_html). Show plain text, cut at a whole word after 250 chars.
+export function reviewText(r, max = 250) {
+  const text = (new DOMParser().parseFromString(r.body_html || r.body || '', 'text/html').body.textContent || '').trim()
+  if (text.length <= max) return text
+  return text.slice(0, max).replace(/\s+\S*$/, '') + '…'
+}

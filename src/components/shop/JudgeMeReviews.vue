@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getReviews, stars } from '../../lib/reviews'
+import { getReviews, reviewText, stars } from '../../lib/reviews'
 import AppButton from '../ui/AppButton.vue'
 
 const props = defineProps({ productId: { type: String, required: true }, data: { type: Object, default: null } })
@@ -90,10 +90,10 @@ async function submit() {
     </div>
 
     <ul v-if="reviews.length" class="mt-10 grid gap-5 md:grid-cols-2">
-      <li v-for="(r, i) in reviews" :key="r.id || i" class="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <li v-for="(r, i) in reviews" :key="r.uuid || r.id || i" class="rounded-2xl border border-white/10 bg-white/5 p-6">
         <p class="text-primary" aria-hidden="true">{{ stars(Number(r.rating)) }}</p>
         <p v-if="r.title" class="mt-2 font-bold text-white">{{ r.title }}</p>
-        <p class="mt-2 whitespace-pre-line text-on-surface-variant">{{ r.body }}</p>
+        <p class="mt-2 whitespace-pre-line text-on-surface-variant">{{ reviewText(r) }}</p>
         <p class="mt-4 text-xs font-bold tracking-widest text-outline uppercase">{{ r.reviewer?.name || r.reviewer_name || r.name }}</p>
       </li>
     </ul>
