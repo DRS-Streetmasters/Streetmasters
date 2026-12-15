@@ -9,6 +9,7 @@ const shop = import.meta.env.VITE_SHOPIFY_DOMAIN
 const id = computed(() => props.productId.split('/').pop())
 const data = ref(null)
 const form = ref({ name: '', email: '', rating: 5, title: '', body: '' })
+const hover = ref(0)
 const status = ref('') // '', 'sending', 'sent', 'error'
 const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n)
 
@@ -47,7 +48,15 @@ async function submit() {
     </ul>
     <form class="max-w-xl space-y-4" @submit.prevent="submit">
       <h3 class="font-headline text-xl font-bold">{{ t('shop.reviews.write') }}</h3>
-      <div><label for="rev-rating" class="mb-2">{{ t('shop.reviews.rating') }}</label><select id="rev-rating" v-model.number="form.rating"><option v-for="n in [5, 4, 3, 2, 1]" :key="n" :value="n">{{ stars(n) }}</option></select></div>
+      <fieldset @mouseleave="hover = 0">
+        <legend class="mb-2">{{ t('shop.reviews.rating') }}</legend>
+        <div class="flex gap-1 text-3xl">
+          <label v-for="n in 5" :key="n" class="cursor-pointer leading-none focus-within:outline focus-within:outline-2 focus-within:outline-primary" :class="n <= (hover || form.rating) ? 'text-primary' : 'text-outline'" @mouseenter="hover = n">
+            <input v-model.number="form.rating" type="radio" name="rev-rating" :value="n" class="sr-only" :aria-label="t('shop.reviews.stars', { n })" />
+            <span aria-hidden="true">{{ n <= (hover || form.rating) ? '★' : '☆' }}</span>
+          </label>
+        </div>
+      </fieldset>
       <div><label for="rev-name" class="mb-2">{{ t('shop.reviews.name') }}</label><input id="rev-name" v-model="form.name" required maxlength="100" autocomplete="name" /></div>
       <div><label for="rev-email" class="mb-2">{{ t('shop.reviews.email') }}</label><input id="rev-email" v-model="form.email" type="email" required autocomplete="email" /></div>
       <div><label for="rev-title" class="mb-2">{{ t('shop.reviews.titleField') }}</label><input id="rev-title" v-model="form.title" maxlength="100" /></div>
