@@ -52,30 +52,42 @@ async function submit() {
       <AppButton v-if="!open" type="button" @click="open = true">{{ t('shop.reviews.write') }}</AppButton>
     </div>
 
-    <form v-if="open" class="mt-8 max-w-2xl rounded-3xl border border-white/10 bg-white/5 p-6 md:p-8" @submit.prevent="submit">
-      <h3 class="mb-6 font-headline text-xl font-bold">{{ t('shop.reviews.write') }}</h3>
-      <fieldset class="mb-6" @mouseleave="hover = 0">
-        <legend class="mb-2 text-sm text-on-surface-variant">{{ t('shop.reviews.rating') }}</legend>
-        <div class="flex gap-1">
-          <label v-for="n in 5" :key="n" class="cursor-pointer leading-none transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-primary" :class="n <= (hover || form.rating) ? 'text-primary' : 'text-outline'" @mouseenter="hover = n">
-            <input v-model.number="form.rating" type="radio" name="rev-rating" :value="n" class="sr-only" :aria-label="t('shop.reviews.stars', { n })" />
-            <span class="text-4xl" aria-hidden="true">{{ n <= (hover || form.rating) ? '★' : '☆' }}</span>
-          </label>
+    <div v-if="open" class="mt-8 grid gap-10 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 md:p-10 lg:grid-cols-[2fr_3fr] lg:gap-14">
+      <div>
+        <h3 class="font-headline text-2xl font-bold text-white">{{ t('shop.reviews.write') }}</h3>
+        <p class="mt-3 text-sm leading-relaxed text-on-surface-variant">{{ t('shop.reviews.intro') }}</p>
+        <fieldset class="mt-8" @mouseleave="hover = 0">
+          <legend class="mb-3 text-xs font-bold tracking-widest text-outline uppercase">{{ t('shop.reviews.rating') }}</legend>
+          <div class="flex gap-1.5">
+            <label v-for="n in 5" :key="n" class="cursor-pointer leading-none transition-transform hover:scale-110 focus-within:outline focus-within:outline-2 focus-within:outline-primary" :class="n <= (hover || form.rating) ? 'text-primary' : 'text-outline/60'" @mouseenter="hover = n">
+              <input v-model.number="form.rating" type="radio" name="rev-rating" :value="n" class="sr-only" :aria-label="t('shop.reviews.stars', { n })" />
+              <span class="text-5xl" aria-hidden="true">★</span>
+            </label>
+          </div>
+          <p class="mt-3 font-headline text-lg font-bold text-white" aria-live="polite">{{ t(`shop.reviews.r${hover || form.rating}`) }}</p>
+        </fieldset>
+      </div>
+
+      <div v-if="status === 'sent'" role="status" class="flex flex-col items-start justify-center gap-4">
+        <span class="material-symbols-outlined text-5xl text-primary" aria-hidden="true">check_circle</span>
+        <p class="text-lg text-white">{{ t('shop.reviews.sent') }}</p>
+        <AppButton type="button" variant="glass" @click="open = false; status = ''">{{ t('shop.reviews.close') }}</AppButton>
+      </div>
+      <form v-else class="space-y-5" @submit.prevent="submit">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div><label for="rev-name" class="mb-2">{{ t('shop.reviews.name') }}</label><input id="rev-name" v-model="form.name" required maxlength="100" autocomplete="name" /></div>
+          <div><label for="rev-email" class="mb-2">{{ t('shop.reviews.email') }}</label><input id="rev-email" v-model="form.email" type="email" required autocomplete="email" /></div>
         </div>
-      </fieldset>
-      <div class="grid gap-5 sm:grid-cols-2">
-        <div><label for="rev-name" class="mb-2">{{ t('shop.reviews.name') }}</label><input id="rev-name" v-model="form.name" required maxlength="100" autocomplete="name" /></div>
-        <div><label for="rev-email" class="mb-2">{{ t('shop.reviews.email') }}</label><input id="rev-email" v-model="form.email" type="email" required autocomplete="email" /></div>
-        <div class="sm:col-span-2"><label for="rev-title" class="mb-2">{{ t('shop.reviews.titleField') }}</label><input id="rev-title" v-model="form.title" maxlength="100" /></div>
-        <div class="sm:col-span-2"><label for="rev-body" class="mb-2">{{ t('shop.reviews.body') }}</label><textarea id="rev-body" v-model="form.body" required rows="5" maxlength="3000"></textarea></div>
-      </div>
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <AppButton type="submit" :disabled="status === 'sending'">{{ t('shop.reviews.submit') }}</AppButton>
-        <AppButton type="button" variant="glass" @click="open = false">{{ t('shop.reviews.cancel') }}</AppButton>
-      </div>
-      <p v-if="status === 'sent'" role="status" class="mt-4 text-sm">{{ t('shop.reviews.sent') }}</p>
-      <p v-if="status === 'error'" role="alert" class="mt-4 text-sm text-error">{{ t('shop.reviews.error') }}</p>
-    </form>
+        <div><label for="rev-title" class="mb-2">{{ t('shop.reviews.titleField') }}</label><input id="rev-title" v-model="form.title" maxlength="100" /></div>
+        <div><label for="rev-body" class="mb-2">{{ t('shop.reviews.body') }}</label><textarea id="rev-body" v-model="form.body" required rows="5" maxlength="3000"></textarea></div>
+        <p class="text-xs text-outline">{{ t('shop.reviews.privacy') }}</p>
+        <p v-if="status === 'error'" role="alert" class="text-sm text-error">{{ t('shop.reviews.error') }}</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <AppButton type="submit" :disabled="status === 'sending'">{{ t('shop.reviews.submit') }}</AppButton>
+          <button type="button" class="px-4 py-3 text-sm text-on-surface-variant hover:text-white" @click="open = false">{{ t('shop.reviews.cancel') }}</button>
+        </div>
+      </form>
+    </div>
 
     <ul v-if="reviews.length" class="mt-10 grid gap-5 md:grid-cols-2">
       <li v-for="(r, i) in reviews" :key="r.id || i" class="rounded-2xl border border-white/10 bg-white/5 p-6">
