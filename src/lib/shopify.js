@@ -1,14 +1,10 @@
-// Public storefront configuration only. Never put Admin API credentials here.
-export const shopifyConfig = {
-  domain: import.meta.env.VITE_SHOPIFY_DOMAIN || 'gamerzone-5174.myshopify.com',
-  token: import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN || 'a4a75b5119e9be166b46cdbe623a7446',
-  version: '2026-07',
-}
+// The browser only talks to our own /api (Cloudflare Pages Functions, see functions/); Shopify is used directly for checkout only.
+const ENDPOINT = '/api/2026-07/graphql.json'
 
 export async function storefront(query, variables = {}, signal) {
-  const response = await fetch(`https://${shopifyConfig.domain}/api/${shopifyConfig.version}/graphql.json`, {
+  const response = await fetch(ENDPOINT, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': shopifyConfig.token },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables }),
     signal: signal || AbortSignal.timeout(20000),
   })

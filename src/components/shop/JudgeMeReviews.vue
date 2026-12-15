@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getReviews, reviewsShop as shop, stars } from '../../lib/reviews'
+import { getReviews, stars } from '../../lib/reviews'
 import AppButton from '../ui/AppButton.vue'
 
 const props = defineProps({ productId: { type: String, required: true }, data: { type: Object, default: null } })
@@ -30,7 +30,7 @@ async function submit() {
   status.value = 'sending'
   try {
     // Judge.me sends no CORS headers on POST, so /api/review (Pages Function or Vite proxy) forwards it.
-    const res = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form.value, rating: Number(form.value.rating), shop_domain: shop, platform: 'shopify', id: id.value }) })
+    const res = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form.value, rating: Number(form.value.rating), id: id.value }) })
     if (!res.ok) throw new Error()
     status.value = 'sent'
     form.value = { name: '', email: '', rating: 5, title: '', body: '' }

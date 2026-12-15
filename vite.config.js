@@ -28,7 +28,12 @@ export default defineConfig(({ command, mode }) => {
   const launchGate = env.VITE_LAUNCH_GATE ?? (previewBranch || mode !== 'production' ? 'false' : 'true')
   return {
     base: env.VITE_BASE_PATH || '/',
-    server: { proxy: { '/api/review': { target: 'https://judge.me', changeOrigin: true, rewrite: () => '/api/v1/reviews' } } },
+    // Dev stand-ins for functions/api (Vite does not run Pages Functions).
+    server: { proxy: {
+      '/api/2026-07/graphql.json': { target: `https://${env.SHOPIFY_DOMAIN || 'gamerzone-5174.myshopify.com'}`, changeOrigin: true, headers: { 'X-Shopify-Storefront-Access-Token': env.SHOPIFY_STOREFRONT_TOKEN || 'a4a75b5119e9be166b46cdbe623a7446' } },
+      '/api/reviews': { target: 'https://api.judge.me', changeOrigin: true, rewrite: path => { const q = new URLSearchParams(path.split('?')[1]); const d = env.SHOPIFY_DOMAIN || 'gamerzone-5174.myshopify.com'; return `/reviews/reviews_for_widget?${new URLSearchParams({ url: d, shop_domain: d, platform: 'shopify', product_id: q.get('product_id'), per_page: q.get('per_page'), page: q.get('page') })}` } },
+      '/api/review': { target: 'https://judge.me', changeOrigin: true, rewrite: () => '/api/v1/reviews' },
+    } },
     define: { 'import.meta.env.VITE_LAUNCH_GATE': JSON.stringify(launchGate) },
     plugins: [gtmPlugin(gtmId), vue(),tailwindcss(), ...(command === 'serve' ? [vueDevTools()] : [])],
   }
