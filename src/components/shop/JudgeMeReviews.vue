@@ -1,27 +1,30 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { getReviews, reviewsShop as shop, stars } from '../../lib/reviews'
 import AppButton from '../ui/AppButton.vue'
 
-const props = defineProps({ productId: { type: String, required: true } })
+const props = defineProps({ productId: { type: String, required: true }, data: { type: Object, default: null } })
 const { t } = useI18n()
-const shop = import.meta.env.VITE_SHOPIFY_DOMAIN
 const id = computed(() => props.productId.split('/').pop())
-const data = ref(null)
+const summary = ref(null)
+const reviews = ref([])
+const page = ref(1)
+const loadingMore = ref(false)
+const hasMore = computed(() => page.value < (summary.value?.pagination?.total_pages || 0))
 const form = ref({ name: '', email: '', rating: 5, title: '', body: '' })
 const open = ref(false)
 const hover = ref(0)
 const status = ref('') // '', 'sending', 'sent', 'error'
-const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n)
 
-watch(id, async value => {
-  data.value = null
-  status.value = ''
-  try {
-    const res = await fetch(`https://api.judge.me/reviews/reviews_for_widget?${new URLSearchParams({ url: shop, shop_domain: shop, platform: 'shopify', product_id: value, per_page: 10, page: 1 })}`)
-    if (res.ok && id.value === value) data.value = await res.json()
-  } catch { /* reviews are optional: the section just stays empty */ }
-}, { immediate: true })
+watch(() => props.data, value => { summary.value = value; reviews.value = value?.reviews || []; page.value = 1 }, { immediate: true })
+
+async function more() {
+  loadingMore.value = true
+  const next = await getReviews(props.productId, page.value + 1)
+  if (next) { reviews.value = [...reviews.value, ...next.reviews]; page.value++ }
+  loadingMore.value = false
+}
 
 async function submit() {
   status.value = 'sending'
@@ -40,10 +43,10 @@ async function submit() {
     <div class="flex flex-wrap items-end justify-between gap-6">
       <div>
         <h2 id="product-reviews" class="font-headline text-2xl font-bold">{{ t('shop.reviews.title') }}</h2>
-        <div v-if="data" class="mt-3 flex items-center gap-3">
-          <span v-if="data.number_of_reviews" class="font-headline text-4xl font-bold text-white">{{ Number(data.average_rating).toFixed(1) }}</span>
-          <span class="text-2xl tracking-wider text-primary" aria-hidden="true">{{ stars(Math.round(Number(data.average_rating))) }}</span>
-          <span class="text-sm text-on-surface-variant">{{ data.number_of_reviews ? t('shop.reviews.count', { count: data.number_of_reviews }) : t('shop.reviews.none') }}</span>
+        <div v-if="summary" class="mt-3 flex items-center gap-3">
+          <span v-if="summary.number_of_reviews" class="font-headline text-4xl font-bold text-white">{{ Number(summary.average_rating).toFixed(1) }}</span>
+          <span class="text-2xl tracking-wider text-primary" aria-hidden="true">{{ stars(Math.round(Number(summary.average_rating))) }}</span>
+          <span class="text-sm text-on-surface-variant">{{ summary.number_of_reviews ? t('shop.reviews.count', { count: summary.number_of_reviews }) : t('shop.reviews.none') }}</span>
         </div>
       </div>
       <AppButton v-if="!open" type="button" @click="open = true">{{ t('shop.reviews.write') }}</AppButton>
@@ -74,13 +77,14 @@ async function submit() {
       <p v-if="status === 'error'" role="alert" class="mt-4 text-sm text-error">{{ t('shop.reviews.error') }}</p>
     </form>
 
-    <ul v-if="data?.reviews?.length" class="mt-10 grid gap-5 md:grid-cols-2">
-      <li v-for="(r, i) in data.reviews" :key="r.id || i" class="rounded-2xl border border-white/10 bg-white/5 p-6">
+    <ul v-if="reviews.length" class="mt-10 grid gap-5 md:grid-cols-2">
+      <li v-for="(r, i) in reviews" :key="r.id || i" class="rounded-2xl border border-white/10 bg-white/5 p-6">
         <p class="text-primary" aria-hidden="true">{{ stars(Number(r.rating)) }}</p>
         <p v-if="r.title" class="mt-2 font-bold text-white">{{ r.title }}</p>
         <p class="mt-2 whitespace-pre-line text-on-surface-variant">{{ r.body }}</p>
         <p class="mt-4 text-xs font-bold tracking-widest text-outline uppercase">{{ r.reviewer?.name || r.reviewer_name || r.name }}</p>
       </li>
     </ul>
+    <div v-if="hasMore" class="mt-8 text-center"><AppButton type="button" variant="glass" :disabled="loadingMore" @click="more">{{ t('shop.reviews.more') }}</AppButton></div>
   </section>
 </template>

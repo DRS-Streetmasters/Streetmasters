@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { money } from '../../lib/shopify'
+import { getReviews, stars } from '../../lib/reviews'
 import { useCartStore } from '../../stores/cart'
 const props = defineProps({ product: { type: Object, required: true } })
 const { t, locale } = useI18n()
@@ -10,6 +11,8 @@ const cart = useCartStore()
 const pending = ref(false)
 const added = ref(false)
 const error = ref('')
+const rating = ref(null)
+onMounted(async () => { const r = await getReviews(props.product.id); if (r?.number_of_reviews) rating.value = r })
 const variant = computed(() => props.product.quickVariants?.nodes.length === 1 ? props.product.quickVariants.nodes[0] : null)
 const onSale = computed(() => Number(props.product.compareAtPriceRange.minVariantPrice.amount) > Number(props.product.priceRange.minVariantPrice.amount))
 async function add() {
@@ -35,6 +38,7 @@ async function add() {
       <div class="px-5 pt-5">
         <p v-if="product.category?.name || product.vendor" class="mb-2 text-[10px] font-bold tracking-widest text-primary uppercase">{{ product.category?.name || product.vendor }}</p>
         <h2 class="font-headline text-base font-bold text-white transition-colors group-hover:text-primary">{{ product.title }}</h2>
+        <p v-if="rating" class="mt-2 flex items-center gap-1.5 text-xs text-on-surface-variant"><span class="text-sm text-primary" aria-hidden="true">{{ stars(Math.round(Number(rating.average_rating))) }}</span><span>{{ Number(rating.average_rating).toFixed(1) }} ({{ rating.number_of_reviews }})</span></p>
         <p v-if="product.description" class="mt-2 line-clamp-2 text-xs leading-relaxed text-on-surface-variant">{{ product.description }}</p>
       </div>
     </RouterLink>

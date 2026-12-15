@@ -11,6 +11,7 @@ import ProductCard from '../components/shop/ProductCard.vue'
 import AppSelect from '../components/ui/AppSelect.vue'
 import AppButton from '../components/ui/AppButton.vue'
 import AppLinkButton from '../components/ui/AppLinkButton.vue'
+import { getReviews, stars } from '../lib/reviews'
 import { getProduct, getRecommendations, money } from '../lib/shopify'
 import { useCartStore } from '../stores/cart'
 
@@ -19,6 +20,7 @@ const { t, locale } = useI18n()
 const cart = useCartStore()
 const product = ref(null)
 const recommendations = ref([])
+const reviews = ref(null)
 const loading = ref(true)
 const error = ref(false)
 const variantId = ref('')
@@ -38,6 +40,7 @@ async function load() {
   added.value = false
   product.value = null
   recommendations.value = []
+  reviews.value = null
   imageIndex.value = 0
   quantity.value = 1
   try {
@@ -46,6 +49,7 @@ async function load() {
     product.value = result
     if (result) setPageMeta(result.title, result.description || `${result.title} — ${t('shop.design.intro')}`)
     variantId.value = result?.variants.nodes.find(item => item.availableForSale)?.id || result?.variants.nodes[0]?.id || ''
+    if (result) getReviews(result.id).then(data => { if (current === request) reviews.value = data })
     if (result) getRecommendations(result.id, locale.value.toUpperCase()).then(items => { if (current === request) recommendations.value = items.slice(0, 4) }).catch(() => {})
   } catch { if (current === request) error.value = true }
   finally { if (current === request) loading.value = false }
@@ -83,6 +87,7 @@ watch([() => route.params.handle, locale], load, { immediate: true })
         <div>
           <p class="text-xs font-bold tracking-widest text-primary uppercase">{{ product.vendor }}</p>
           <h1 class="mt-4 font-headline text-4xl leading-tight font-bold text-white md:text-5xl">{{ product.title }}</h1>
+          <a v-if="reviews?.number_of_reviews" href="#product-reviews" class="mt-3 inline-flex items-center gap-2 text-sm text-on-surface-variant hover:text-white"><span class="text-lg text-primary" aria-hidden="true">{{ stars(Math.round(Number(reviews.average_rating))) }}</span><span>{{ Number(reviews.average_rating).toFixed(1) }} · {{ t('shop.reviews.count', { count: reviews.number_of_reviews }) }}</span></a>
           <div class="mt-6 flex items-center gap-4"><p class="text-3xl font-bold text-white">{{ money(variant?.price, locale) }}</p><del v-if="Number(variant?.compareAtPrice?.amount) > Number(variant?.price?.amount)" class="text-lg text-outline"><span class="sr-only">{{ t('shop.originalPrice') }} </span>{{ money(variant.compareAtPrice, locale) }}</del></div>
           <form data-analytics-submit="Product: Add To Cart Submitted" class="mt-8 space-y-5 border-t border-white/10 pt-7" @submit.prevent="add">
             <AppSelect v-if="product.variants.nodes.length > 1" id="product-variant" v-model="variantId" :label="t('shop.variant')" :options="variantOptions" @change="changeVariant" />
@@ -95,7 +100,7 @@ watch([() => route.params.handle, locale], load, { immediate: true })
           <section class="mt-10 border-t border-white/10 pt-7"><h2 class="mb-4 font-headline text-xl font-bold">{{ t('shop.details') }}</h2><div class="shop-product-description" v-html="description"></div></section>
         </div>
       </div>
-      <JudgeMeReviews :key="product.id" :product-id="product.id" />
+      <JudgeMeReviews :key="product.id" :product-id="product.id" :data="reviews" />
       <section v-if="recommendations.length" class="mt-20"><h2 class="mb-6 font-headline text-2xl font-bold">{{ t('shop.recommendations') }}</h2><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><ProductCard v-for="item in recommendations" :key="item.id" :product="item" /></div></section>
     </template>
   </ShopLayout>
