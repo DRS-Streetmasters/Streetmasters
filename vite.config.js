@@ -28,6 +28,7 @@ export default defineConfig(({ command, mode }) => {
   const launchGate = env.VITE_LAUNCH_GATE ?? (previewBranch || mode !== 'production' ? 'false' : 'true')
   return {
     base: env.VITE_BASE_PATH || '/',
+    server: { proxy: { '/api/review': { target: 'https://judge.me', changeOrigin: true, rewrite: () => '/api/v1/reviews' } } },
     define: { 'import.meta.env.VITE_LAUNCH_GATE': JSON.stringify(launchGate) },
     plugins: [gtmPlugin(gtmId), vue(),tailwindcss(), ...(command === 'serve' ? [vueDevTools()] : [])],
   }
