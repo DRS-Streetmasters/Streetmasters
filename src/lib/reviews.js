@@ -1,4 +1,6 @@
-export const reviewsShop = import.meta.env.VITE_SHOPIFY_DOMAIN
+import { shopifyConfig } from './shopify'
+
+export const reviewsShop = shopifyConfig.domain
 export const PER_PAGE = 6
 export const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n)
 
