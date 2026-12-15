@@ -28,7 +28,7 @@ const router = createRouter({
   routes: [
     { path: '/shop', name: 'shop', component: () => import('../views/ShopView.vue') },
     { path: '/shop/:handle', name: 'product', component: () => import('../views/ProductView.vue') },
-    ...policies.map(({ path, title, html }) => ({ path, name: path.slice(1), component: () => import('../views/PolicyView.vue'), props: { title, html } })),
+    ...policies.map(({ path, key, component }) => ({ path, name: key, component })),
     { path: '/winkelmand', name: 'cart', component: () => import('../views/CartView.vue') },
     { path: '/ordercompleted', name: 'thanks', component: () => import('../views/ThankYouView.vue') },
     {

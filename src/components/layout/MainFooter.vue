@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { policies } from '../../data/policies'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const logoUrl = `${import.meta.env.BASE_URL}logo.webp`
 </script>
 
@@ -26,7 +26,7 @@ const logoUrl = `${import.meta.env.BASE_URL}logo.webp`
 
       <div class="flex flex-col items-center gap-4 md:items-end">
         <nav :aria-label="t('common.footer.legal')" class="flex flex-wrap justify-center gap-x-6 gap-y-2 md:justify-end">
-          <RouterLink v-for="p in policies" :key="p.path" data-analytics-click="Footer: Policy" :data-analytics-item="p.path" :to="p.path" class="font-body text-xs text-stone-400 underline-offset-4 transition-colors hover:text-white hover:underline md:text-sm">{{ p.title }}</RouterLink>
+          <RouterLink v-for="p in policies" :key="p.path" data-analytics-click="Footer: Policy" :data-analytics-item="p.path" :to="p.path" class="font-body text-xs text-stone-400 underline-offset-4 transition-colors hover:text-white hover:underline md:text-sm">{{ p.title[locale] || p.title.nl }}</RouterLink>
         </nav>
         <div class="text-center font-body text-[10px] text-stone-400 md:text-sm">{{ t('common.footer.copyright') }}</div>
       </div>
