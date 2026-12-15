@@ -6,6 +6,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import DOMPurify from 'dompurify'
 import ShopLayout from '../components/shop/ShopLayout.vue'
+import JudgeMeReviews from '../components/shop/JudgeMeReviews.vue'
 import ProductCard from '../components/shop/ProductCard.vue'
 import AppSelect from '../components/ui/AppSelect.vue'
 import AppButton from '../components/ui/AppButton.vue'
@@ -94,6 +95,7 @@ watch([() => route.params.handle, locale], load, { immediate: true })
           <section class="mt-10 border-t border-white/10 pt-7"><h2 class="mb-4 font-headline text-xl font-bold">{{ t('shop.details') }}</h2><div class="shop-product-description" v-html="description"></div></section>
         </div>
       </div>
+      <JudgeMeReviews :key="product.id" :product-id="product.id" :title="product.title" />
       <section v-if="recommendations.length" class="mt-20"><h2 class="mb-6 font-headline text-2xl font-bold">{{ t('shop.recommendations') }}</h2><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><ProductCard v-for="item in recommendations" :key="item.id" :product="item" /></div></section>
     </template>
   </ShopLayout>
