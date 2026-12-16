@@ -21,4 +21,9 @@ for (const [name, complementary, heading, shown] of [
   await expect(section.getByRole('heading', { level: 2 }).first()).toHaveText(heading)
   await expect(section.locator('article')).toHaveCount(1)
   await expect(section).toContainText(shown)
+  // Product names in the cart come back translated only if the cart query carries the language.
+  const english = page.waitForRequest(request => { const body = request.postData() || ''; return body.includes('query Cart(') && body.includes('"language":"EN"') })
+  await page.getByRole('button', { name: 'Open language menu' }).click()
+  await page.locator('[data-analytics-item="en"]:visible').click()
+  await english
 })

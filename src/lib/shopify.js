@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 // The browser only talks to our own /api (Cloudflare Pages Functions, see functions/); Shopify is used directly for checkout only.
 const ENDPOINT = '/api/2026-07/graphql.json'
 
@@ -134,14 +136,16 @@ export const cartFields = `
   } }
 `
 
+const cartLanguage = () => i18n.global.locale.value.toUpperCase()
+
 export async function getCart(id) {
-  return (await storefront(`query Cart($id: ID!) { cart(id: $id) { ${cartFields} } }`, { id })).cart
+  return (await storefront(`query Cart($id: ID!, $language: LanguageCode!) @inContext(language: $language) { cart(id: $id) { ${cartFields} } }`, { id, language: cartLanguage() })).cart
 }
 
 export async function cartMutation(name, declarations, argumentsText, variables) {
-  const data = await storefront(`mutation CartMutation(${declarations}) { ${name}(${argumentsText}) {
+  const data = await storefront(`mutation CartMutation(${declarations}, $language: LanguageCode!) @inContext(language: $language) { ${name}(${argumentsText}) {
     cart { ${cartFields} } userErrors { field message code }
-  } }`, variables)
+  } }`, { ...variables, language: cartLanguage() })
   const payload = data[name]
   if (payload.userErrors?.length) {
     const error = new Error('shop.errors.cart')

@@ -16,6 +16,7 @@ const discount = ref('')
 const checkoutBusy = ref(false)
 watch(() => cart.cart?.discountCodes[0]?.code, code => { discount.value = code || '' }, { immediate: true })
 onMounted(() => cart.refresh())
+watch(locale, () => cart.refresh())
 const recommendations = ref({ items: [], complementary: false })
 // A string, so quantity changes don't refetch.
 const productIds = computed(() => [...new Set(cart.lines.map(line => line.merchandise.product.id))].join(','))
