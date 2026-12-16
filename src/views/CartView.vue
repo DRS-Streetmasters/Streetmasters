@@ -1,13 +1,14 @@
 <script setup>
 import { trackEvent } from '../lib/analytics'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import ShopLayout from '../components/shop/ShopLayout.vue'
 import AppButton from '../components/ui/AppButton.vue'
 import AppLinkButton from '../components/ui/AppLinkButton.vue'
+import ProductCard from '../components/shop/ProductCard.vue'
 import { useCartStore } from '../stores/cart'
-import { money, safeShopifyUrl } from '../lib/shopify'
+import { getCartRecommendations, money, safeShopifyUrl } from '../lib/shopify'
 
 const cart = useCartStore()
 const { t, locale } = useI18n()
@@ -18,6 +19,15 @@ const checkoutBusy = ref(false)
 watch(() => cart.cart?.id, () => { note.value = cart.cart?.note || '' }, { immediate: true })
 watch(() => cart.cart?.discountCodes[0]?.code, code => { discount.value = code || '' }, { immediate: true })
 onMounted(() => cart.refresh())
+const recommendations = ref({ items: [], complementary: false })
+// A string, so quantity changes don't refetch.
+const productIds = computed(() => [...new Set(cart.lines.map(line => line.merchandise.product.id))].join(','))
+watch([productIds, locale], async ([ids], _, onCleanup) => {
+  let stale = false
+  onCleanup(() => { stale = true })
+  const result = ids ? await getCartRecommendations(ids.split(','), locale.value.toUpperCase()) : { items: [], complementary: false }
+  if (!stale) recommendations.value = result
+}, { immediate: true })
 async function saveNote() { saved.value = await cart.setNote(note.value) }
 async function checkout() {
   checkoutBusy.value = true
@@ -58,5 +68,6 @@ async function checkout() {
         <p class="mt-4 text-center text-xs leading-relaxed text-on-surface-variant">{{ t('shop.checkoutCaption') }}</p>
       </aside>
     </div>
+    <section v-if="cart.lines.length && recommendations.items.length" class="mt-16" aria-labelledby="cart-recommendations"><h2 id="cart-recommendations" class="mb-6 font-headline text-2xl font-bold">{{ t(recommendations.complementary ? 'shop.boughtTogether' : 'shop.maybeForYou') }}</h2><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><ProductCard v-for="item in recommendations.items" :key="item.id" :product="item" /></div></section>
   </ShopLayout>
 </template>

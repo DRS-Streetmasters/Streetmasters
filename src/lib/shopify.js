@@ -107,11 +107,22 @@ export async function getProduct(handle, language = 'NL') {
   return product
 }
 
-export async function getRecommendations(productId, language = 'NL') {
-  const data = await storefront(`query Recommendations($id: ID!, $language: LanguageCode!) @inContext(language: $language, country: BE) {
-    productRecommendations(productId: $id) { ${productCardFields} }
-  }`, { id: productId, language })
+export async function getRecommendations(productId, language = 'NL', intent = 'RELATED') {
+  const data = await storefront(`query Recommendations($id: ID!, $language: LanguageCode!, $intent: ProductRecommendationIntent!) @inContext(language: $language, country: BE) {
+    productRecommendations(productId: $id, intent: $intent) { ${productCardFields} }
+  }`, { id: productId, language, intent })
   return data.productRecommendations || []
+}
+
+// Complementary = picked by hand in Search & Discovery; related = Shopify's own guess, used when nothing is picked.
+export async function getCartRecommendations(productIds, language = 'NL') {
+  for (const intent of ['COMPLEMENTARY', 'RELATED']) {
+    // shortcut: only the first 5 cart products are asked, batch into one aliased query if that is too few
+    const lists = await Promise.all(productIds.slice(0, 5).map(id => getRecommendations(id, language, intent).catch(() => [])))
+    const items = [...new Map(lists.flat().filter(item => item.availableForSale && !productIds.includes(item.id)).map(item => [item.id, item])).values()]
+    if (items.length) return { items: items.slice(0, 4), complementary: intent === 'COMPLEMENTARY' }
+  }
+  return { items: [], complementary: false }
 }
 
 export const cartFields = `
@@ -119,7 +130,7 @@ export const cartFields = `
   cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
   discountCodes { code applicable }
   lines(first: 250) { nodes { id quantity cost { totalAmount { amount currencyCode } }
-    merchandise { ... on ProductVariant { id title availableForSale image { url altText } product { title handle } price { amount currencyCode } } }
+    merchandise { ... on ProductVariant { id title availableForSale image { url altText } product { id title handle } price { amount currencyCode } } }
   } }
 `
 
