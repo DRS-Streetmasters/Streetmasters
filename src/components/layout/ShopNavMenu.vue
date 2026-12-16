@@ -17,7 +17,8 @@ watch(locale, async () => {
   const current = ++request
   try {
     const result = await getHomeCollections(locale.value.toUpperCase())
-    if (current === request) categories.value = result
+    const rank = c => ({ aanbiedingen: 0, 'detailing-tools': 1 })[c.handle] ?? 2
+    if (current === request) categories.value = result.toSorted((a, b) => rank(a) - rank(b))
   } catch { if (current === request) categories.value = [] }
 }, { immediate: true })
 watch(() => route.fullPath, () => { open.value = false })
