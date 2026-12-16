@@ -13,10 +13,7 @@ import { getCartRecommendations, money, safeShopifyUrl } from '../lib/shopify'
 const cart = useCartStore()
 const { t, locale } = useI18n()
 const discount = ref('')
-const note = ref('')
-const saved = ref(false)
 const checkoutBusy = ref(false)
-watch(() => cart.cart?.id, () => { note.value = cart.cart?.note || '' }, { immediate: true })
 watch(() => cart.cart?.discountCodes[0]?.code, code => { discount.value = code || '' }, { immediate: true })
 onMounted(() => cart.refresh())
 const recommendations = ref({ items: [], complementary: false })
@@ -28,11 +25,9 @@ watch([productIds, locale], async ([ids], _, onCleanup) => {
   const result = ids ? await getCartRecommendations(ids.split(','), locale.value.toUpperCase()) : { items: [], complementary: false }
   if (!stale) recommendations.value = result
 }, { immediate: true })
-async function saveNote() { saved.value = await cart.setNote(note.value) }
 async function checkout() {
   checkoutBusy.value = true
   try {
-    if (note.value !== (cart.cart?.note || '') && !await cart.setNote(note.value)) return
     if (await cart.refresh() && cart.count > 0) {
       const url = safeShopifyUrl(cart.cart.checkoutUrl)
       if (url !== '#') { trackEvent('Cart: Checkout Started', { quantity: cart.count }); window.location.assign(url) }
@@ -55,7 +50,6 @@ async function checkout() {
             <div class="mt-4 flex flex-wrap items-center gap-4"><div class="inline-flex items-center overflow-hidden rounded-lg border border-outline-variant"><button data-analytics-click="Cart: Decrease Quantity" :data-analytics-item="line.merchandise.product.handle" class="h-9 w-9" :disabled="cart.busy || checkoutBusy" :aria-label="`${t('shop.quantity')} −: ${line.merchandise.product.title}`" @click="cart.updateLine(line.id, line.quantity - 1)">−</button><span class="min-w-8 text-center" :aria-label="t('shop.quantity')">{{ line.quantity }}</span><button data-analytics-click="Cart: Increase Quantity" :data-analytics-item="line.merchandise.product.handle" class="h-9 w-9" :disabled="cart.busy || checkoutBusy || line.quantity >= 99" :aria-label="`${t('shop.quantity')} +: ${line.merchandise.product.title}`" @click="cart.updateLine(line.id, line.quantity + 1)">+</button></div><button data-analytics-click="Cart: Remove" :data-analytics-item="line.merchandise.product.handle" class="text-xs text-on-surface-variant underline" :disabled="cart.busy || checkoutBusy" @click="cart.updateLine(line.id, 0)">{{ t('shop.remove') }}</button></div>
           </div>
         </article>
-        <form data-analytics-submit="Cart: Save Note Submitted" class="rounded-2xl border border-white/10 p-5" @submit.prevent="saveNote"><label for="order-note" class="mb-3">{{ t('shop.note') }}</label><textarea data-analytics-focus="Cart: Order Note Focused" id="order-note" v-model="note" rows="3" maxlength="1000" @input="saved = false"></textarea><AppButton data-analytics-click="Cart: Save Note" size="xs" class="mt-3" variant="glass" type="submit" :disabled="cart.busy || checkoutBusy">{{ t('shop.saveNote') }}</AppButton><p v-if="saved" role="status" class="mt-3 text-sm text-primary">{{ t('shop.saved') }}</p></form>
         <AppLinkButton data-analytics-click="Cart: Back Shop" to="/shop" variant="glass">{{ t('shop.backShop') }}</AppLinkButton>
       </div>
       <aside class="rounded-2xl border border-primary/20 bg-surface-container-low p-6 lg:sticky lg:top-32">

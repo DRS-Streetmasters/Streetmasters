@@ -126,7 +126,7 @@ export async function getCartRecommendations(productIds, language = 'NL') {
 }
 
 export const cartFields = `
-  id checkoutUrl totalQuantity note
+  id checkoutUrl totalQuantity
   cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
   discountCodes { code applicable }
   lines(first: 250) { nodes { id quantity cost { totalAmount { amount currencyCode } }

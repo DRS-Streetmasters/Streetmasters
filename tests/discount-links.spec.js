@@ -4,7 +4,7 @@ test('discount link survives an empty cart, navigation and reload, and can be re
   await page.clock.setFixedTime(new Date('2026-11-01T12:00:00+01:00'))
   const price = { amount: '20.00', currencyCode: 'EUR' }
   const product = { id: 'product', handle: 'test', title: 'Test product', availableForSale: true, priceRange: { minVariantPrice: price }, compareAtPriceRange: { minVariantPrice: price }, quickVariants: { nodes: [{ id: 'variant', availableForSale: true, price }] } }
-  const cart = { id: 'test-cart', checkoutUrl: 'https://shop.streetmasters.be/checkouts/test', totalQuantity: 0, note: '', discountCodes: [], lines: { nodes: [] }, cost: { subtotalAmount: price, totalAmount: price } }
+  const cart = { id: 'test-cart', checkoutUrl: 'https://shop.streetmasters.be/checkouts/test', totalQuantity: 0, discountCodes: [], lines: { nodes: [] }, cost: { subtotalAmount: price, totalAmount: price } }
   const codesReceived = []
   await page.route('**/api/2026-07/graphql.json', route => {
     const { query, variables } = route.request().postDataJSON()

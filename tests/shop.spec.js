@@ -25,11 +25,8 @@ test('live catalog, product, persistent cart, quantities, discounts and checkout
   await page.getByLabel('Kortingscode').fill('STREETMASTERS-INTEGRATION-TEST-INVALID')
   await page.getByRole('button', { name: 'Toepassen' }).click()
   await expect(page.getByRole('status')).toContainText('niet geldig')
-  await page.getByLabel('Opmerking bij je bestelling').fill('Integration test cart — no order')
-  await page.getByRole('button', { name: 'Opmerking opslaan' }).click()
-  await expect(page.getByText('Opgeslagen.', { exact: true })).toBeVisible()
   let checkoutUrl
-  await page.route('https://shop.streetmasters.be/**', route => { checkoutUrl = route.request().url(); route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Checkout intercepted</title>' }) })
+  await page.route('https://checkout.streetmasters.be/**', route => { checkoutUrl = route.request().url(); route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Checkout intercepted</title>' }) })
   await page.getByRole('button', { name: 'Veilig afrekenen', exact: true }).click()
   await expect.poll(() => checkoutUrl).toBeTruthy()
   expect(new URL(checkoutUrl).protocol).toBe('https:')

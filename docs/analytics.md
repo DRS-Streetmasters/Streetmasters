@@ -77,12 +77,9 @@ Geef een interactief element een vaste `data-analytics-click="Context: Actie"`. 
 | `Cart: Discount Submitted` | `src/views/CartView.vue` |
 | `Cart: Increase Quantity` | `src/views/CartView.vue` |
 | `Cart: Open Product` | `src/views/CartView.vue` |
-| `Cart: Order Note Focused` | `src/views/CartView.vue` |
 | `Cart: Remove` | `src/views/CartView.vue` |
 | `Cart: Remove Discount` | `src/views/CartView.vue` |
 | `Cart: Retry` | `src/views/CartView.vue` |
-| `Cart: Save Note` | `src/views/CartView.vue` |
-| `Cart: Save Note Submitted` | `src/views/CartView.vue` |
 | `Categories: Open Category` | `src/components/home/PopularCategories.vue` |
 | `Categories: Retry` | `src/components/home/PopularCategories.vue` |
 | `Categories: View Shop` | `src/components/home/PopularCategories.vue` |

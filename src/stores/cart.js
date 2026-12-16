@@ -82,9 +82,5 @@ export const useCartStore = defineStore('cart', () => {
     })
   }
 
-  async function setNote(note) {
-    return run(async () => save(await cartMutation('cartNoteUpdate', '$cartId: ID!, $note: String!', 'cartId: $cartId, note: $note', { cartId: cart.value.id, note })))
-  }
-
-  return { cart, count, lines, busy, error, details, initialized, initialize, refresh, add, updateLine, setDiscount, setNote }
+  return { cart, count, lines, busy, error, details, initialized, initialize, refresh, add, updateLine, setDiscount }
 })

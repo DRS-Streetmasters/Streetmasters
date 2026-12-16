@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const price = { amount: '10.00', currencyCode: 'EUR' }
 const product = (id, title) => ({ id, handle: id, title, availableForSale: true, quickVariants: { nodes: [{ id: `v-${id}`, availableForSale: true, price }] }, priceRange: { minVariantPrice: price }, compareAtPriceRange: { minVariantPrice: price } })
-const cart = { id: 'c1', checkoutUrl: 'https://example.com', totalQuantity: 1, note: '', cost: { subtotalAmount: price, totalAmount: price }, discountCodes: [], lines: { nodes: [{ id: 'l1', quantity: 1, cost: { totalAmount: price }, merchandise: { id: 'v1', title: 'Default Title', availableForSale: true, price, product: { id: 'in-cart', title: 'Shampoo', handle: 'shampoo' } } }] } }
+const cart = { id: 'c1', checkoutUrl: 'https://example.com', totalQuantity: 1, cost: { subtotalAmount: price, totalAmount: price }, discountCodes: [], lines: { nodes: [{ id: 'l1', quantity: 1, cost: { totalAmount: price }, merchandise: { id: 'v1', title: 'Default Title', availableForSale: true, price, product: { id: 'in-cart', title: 'Shampoo', handle: 'shampoo' } } }] } }
 
 for (const [name, complementary, heading, shown] of [
   ['hand-picked', [product('cloth', 'Doek'), product('in-cart', 'Shampoo')], 'Vaak samen gekocht', 'Doek'],
