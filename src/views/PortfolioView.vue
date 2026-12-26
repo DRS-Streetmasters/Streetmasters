@@ -7,10 +7,14 @@ import AppLinkButton from '../components/ui/AppLinkButton.vue'
 
 const { t } = useI18n()
 
-const placeholderSlots = [
-  { id: 'slot-1' },
-  { id: 'slot-2' },
-  { id: 'slot-3' },
+const publicBase = import.meta.env.BASE_URL
+
+const projects = [
+  { image: 'portfolio-aprilia-rsv4.webp', title: 'Aprilia RSV4' },
+  { image: 'portfolio-mercedes-g63.webp', title: 'Mercedes-AMG G 63' },
+  { image: 'portfolio-bentley-bentayga.webp', title: 'Bentley Bentayga' },
+  { image: 'WhatsApp Image 2026-10-02 at 23.40.53.webp', title: 'Mercedes-AMG' },
+  { image: 'image00013.webp', title: 'Mercedes-Benz' },
 ]
 </script>
 
@@ -29,16 +33,13 @@ const placeholderSlots = [
 
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
           <article
-            v-for="slot in placeholderSlots"
-            :key="slot.id"
+            v-for="project in projects"
+            :key="project.image"
             class="group relative overflow-hidden rounded-3xl border border-white/10 bg-surface-container-low"
           >
-            <div class="aspect-[4/5] bg-gradient-to-br from-surface-container-high to-surface-container-low"></div>
+            <img :src="`${publicBase}${project.image}`" :alt="project.title" loading="lazy" class="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/20 to-transparent p-6 md:p-8">
-              <div>
-                <p class="mb-2 font-headline text-xl font-bold uppercase md:text-2xl">{{ t('portfolioPage.yourCarHere') }}</p>
-                <p class="text-xs text-on-surface-variant md:text-sm">{{ t('portfolioPage.comingSoon') }}</p>
-              </div>
+              <p class="font-headline text-xl font-bold uppercase md:text-2xl">{{ project.title }}</p>
             </div>
           </article>
         </div>

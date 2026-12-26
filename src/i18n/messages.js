@@ -194,10 +194,8 @@ export const messages = {
       label: 'Portfolio',
       title: 'Onze Realisaties',
       subtitle:
-        'We bouwen dit portfolio verder uit met jullie projecten. Binnenkort zie je hier before/after werk en complete transformaties.',
+        'Een greep uit onze projecten: van detailing en coatings tot complete transformaties, met oog voor elk detail.',
       featured: 'In De Kijker',
-      yourCarHere: 'Jouw wagen hier',
-      comingSoon: 'Binnenkort jouw project op deze plek.',
       ctaTitle: 'Uw wagen hier?',
       ctaText: 'Contacteer ons voor een traject op maat. Wij maken van jouw wagen de volgende blikvanger in dit portfolio.',
     },
@@ -404,10 +402,8 @@ export const messages = {
       label: 'Portfolio',
       title: 'Our Projects',
       subtitle:
-        'We are building this portfolio with your projects. Soon you will see before/after work and complete transformations here.',
+        'A selection of our projects: from detailing and coatings to complete transformations, with an eye for every detail.',
       featured: 'Featured',
-      yourCarHere: 'Your car here',
-      comingSoon: 'Your project could be showcased here soon.',
       ctaTitle: 'Your car here?',
       ctaText: 'Contact us for a custom trajectory. We can make your car the next standout in this portfolio.',
     },
