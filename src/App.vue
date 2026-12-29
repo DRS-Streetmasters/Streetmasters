@@ -12,6 +12,8 @@ const { t } = useI18n()
 const pageCopy = {
   home: ['home.hero.title', 'home.services.subtitle'],
   diensten: ['servicesPage.header.title', 'servicesPage.header.subtitle'],
+  detailing: ['servicesPage.detailing.title', 'servicesPage.detailing.subtitle'],
+  wrapping: ['servicesPage.wrapping.title', 'servicesPage.wrapping.subtitle'],
   portfolio: ['portfolioPage.title', 'portfolioPage.subtitle'],
   offerte: ['offerPage.header.title', 'offerPage.header.subtitle'],
   about: ['aboutPage.title', 'aboutPage.subtitle'],

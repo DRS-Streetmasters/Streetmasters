@@ -41,6 +41,7 @@ const router = createRouter({
       name: 'diensten',
       component: () => import('../views/ServicesView.vue'),
     },
+    ...['detailing', 'wrapping'].map(name => ({ path: `/${name}`, name, component: () => import('../views/ServicesView.vue') })),
     {
       path: '/portfolio',
       name: 'portfolio',

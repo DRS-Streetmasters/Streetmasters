@@ -23,7 +23,7 @@ test('preview links, refresh, history and unknown routes stay under the prefix',
   await page.locator('nav a[href="/dikkeseppe/about"]').click()
   await expect(page).toHaveURL(/\/dikkeseppe\/about$/)
   await page.reload()
-  await expect(page.locator('nav')).toBeVisible()
+  await expect(page.locator('nav').first()).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL(/\/dikkeseppe\/diensten$/)
   await page.goto('/dikkeseppe/unknown')
@@ -38,7 +38,7 @@ test('at launch normal routes work and old preview URLs preserve query and hash'
   await expect(page).toHaveURL('/about?source=preview#team')
   await expect(page.locator('nav a[href="/diensten"]')).toBeVisible()
   await page.goto('/diensten')
-  await expect(page.locator('nav')).toBeVisible()
+  await expect(page.locator('nav').first()).toBeVisible()
 })
 
 for (const path of ['/about', '/dikkeseppe/about']) {

@@ -118,6 +118,14 @@ export const messages = {
         interior: 'Interieur',
         wrapping: 'Wrapping',
       },
+      detailing: {
+        title: 'Detailing',
+        subtitle: 'Car detailing in Houthalen-Helchteren: keramische coating, PPF, paint correction en grondige interieurreiniging.',
+      },
+      wrapping: {
+        title: 'Wrapping',
+        subtitle: 'Carwrapping in Houthalen-Helchteren: geef je wagen een nieuwe look. Ontdek onze wrapping en styling.',
+      },
       sections: {
         exterior: 'Exterior Care',
         interior: 'Interior Care',
@@ -325,6 +333,14 @@ export const messages = {
         exterior: 'Exterior',
         interior: 'Interior',
         wrapping: 'Wrapping',
+      },
+      detailing: {
+        title: 'Detailing',
+        subtitle: 'Car detailing in Houthalen-Helchteren: ceramic coating, PPF, paint correction and deep interior cleaning.',
+      },
+      wrapping: {
+        title: 'Wrapping',
+        subtitle: 'Car wrapping in Houthalen-Helchteren: give your car a new look. Discover our wrapping and styling.',
       },
       sections: {
         exterior: 'Exterior Care',

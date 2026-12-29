@@ -24,3 +24,13 @@ test('metadata follows launch, navigation, products and language without leaking
   await page.goto('/winkelmand')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow')
 })
+
+for (const [path, title, section, hidden] of [['/detailing', 'Detailing', '#exterior', '#wrapping'], ['/wrapping', 'Wrapping', '#wrapping', '#exterior']]) {
+  test(`${path} has its own title, canonical and services`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page).toHaveTitle(`${title} | Streetmasters`)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://streetmasters.be${path}`)
+    await expect(page.locator(section)).toBeVisible()
+    await expect(page.locator(hidden)).toHaveCount(0)
+  })
+}

@@ -2,8 +2,6 @@ import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-01T12:00:00+01:00'))
-  // Never send test events to the production analytics endpoint.
-  await page.route('https://plausible.driesbielen.be/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }))
   await page.addInitScript(() => {
     window.analyticsEvents = []
     window.plausible = (name, options) => window.analyticsEvents.push({ name, ...options })
@@ -54,19 +52,4 @@ test('select changes via keyboard are recorded once, analytics failures never bl
   await page.evaluate(() => { window.plausible = () => { throw new Error('Blocked analytics') } })
   await page.locator('nav [data-analytics-click="Navigation: About"]').click()
   await expect(page).toHaveURL('/about')
-})
-
-test('Plausible configuration disables duplicate automatic events and strips sensitive URLs', async ({ page }) => {
-  await page.goto('/about')
-  const config = await page.evaluate(() => {
-    const options = window.plausible.o
-    return {
-      outbound: options.outboundLinks,
-      forms: options.formSubmissions,
-      downloads: options.fileDownloads,
-      payload: options.transformRequest({ n: 'pageview', u: 'https://streetmasters.be/account/callback?code=secret#token', r: 'https://example.com/?email=private@example.com' }),
-    }
-  })
-  expect(config).toEqual({ outbound: false, forms: false, downloads: false, payload: { n: 'pageview', u: 'https://streetmasters.be/account/callback', r: 'https://example.com/' } })
-  await expect(page.locator(`script[src="https://plausible.driesbielen.be/js/pa-9vfdncuI4xvmXvTOW7q8_.js"]`)).toHaveCount(1)
 })

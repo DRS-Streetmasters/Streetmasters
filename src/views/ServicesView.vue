@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import MainHeader from '../components/layout/MainHeader.vue'
 import CustomProjectSection from '../components/services/CustomProjectSection.vue'
 import ExteriorSection from '../components/services/ExteriorSection.vue'
@@ -12,6 +13,9 @@ import WrappingSection from '../components/services/WrappingSection.vue'
 import { getExteriorServices, getInteriorFeatures, getWrappingServices } from '../data/servicesCatalog'
 
 const { locale } = useI18n()
+const route = useRoute()
+// /diensten shows everything; /detailing and /wrapping each show their own part.
+const show = (page) => route.name === 'diensten' || route.name === page
 
 const exteriorServices = computed(() => getExteriorServices(locale.value))
 const wrappingServices = computed(() => getWrappingServices(locale.value))
@@ -23,10 +27,10 @@ const interiorFeatures = computed(() => getInteriorFeatures(locale.value))
     <MainHeader />
 
     <main>
-      <ServicesPageHeader />
-      <ExteriorSection :services="exteriorServices" />
-      <InteriorSection :features="interiorFeatures" />
-      <WrappingSection :services="wrappingServices" />
+      <ServicesPageHeader :key="route.name" />
+      <ExteriorSection v-if="show('detailing')" :services="exteriorServices" />
+      <InteriorSection v-if="show('detailing')" :features="interiorFeatures" />
+      <WrappingSection v-if="show('wrapping')" :services="wrappingServices" />
       <CustomProjectSection />
       <ServicesCtaSection />
     </main>
