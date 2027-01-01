@@ -64,7 +64,7 @@ export const messages = {
         privacy: 'Privacy Policy',
         terms: 'Algemene Voorwaarden',
         contact: 'Contact',
-        copyright: '© 2024 Streetmasters Performance Detailing. All Rights Reserved.',
+        copyright: '© 2024–{year} Streetmasters Performance Detailing. All Rights Reserved.',
         legal: 'Juridische informatie',
       },
       cta: {
@@ -280,7 +280,7 @@ export const messages = {
         privacy: 'Privacy Policy',
         terms: 'Terms & Conditions',
         contact: 'Contact',
-        copyright: '© 2024 Streetmasters Performance Detailing. All Rights Reserved.',
+        copyright: '© 2024–{year} Streetmasters Performance Detailing. All Rights Reserved.',
         legal: 'Legal information',
       },
       cta: {

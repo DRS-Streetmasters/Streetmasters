@@ -31,7 +31,7 @@ const logoUrl = `${import.meta.env.BASE_URL}logo.webp`
         <nav :aria-label="t('common.footer.legal')" class="flex flex-wrap justify-center gap-x-6 gap-y-2 md:justify-end">
           <RouterLink v-for="p in policies" :key="p.path" data-analytics-click="Footer: Policy" :data-analytics-item="p.path" :to="p.path" class="font-body text-xs text-stone-400 underline-offset-4 transition-colors hover:text-white hover:underline md:text-sm">{{ p.title[locale] || p.title.nl }}</RouterLink>
         </nav>
-        <div class="text-center font-body text-[10px] text-stone-400 md:text-sm">{{ t('common.footer.copyright') }}</div>
+        <div class="text-center font-body text-[10px] text-stone-400 md:text-sm">{{ t('common.footer.copyright', { year: new Date().getFullYear() }) }}</div>
       </div>
     </div>
   </footer>

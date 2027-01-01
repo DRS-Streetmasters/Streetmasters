@@ -15,7 +15,7 @@ import { RouterLink } from 'vue-router'
         <RouterLink class="font-body text-xs text-stone-500 decoration-red-600 underline-offset-4 transition-colors hover:text-red-500 hover:underline md:text-sm" to="/about">Algemene Voorwaarden</RouterLink>
         <RouterLink class="font-body text-xs text-stone-500 decoration-red-600 underline-offset-4 transition-colors hover:text-red-500 hover:underline md:text-sm" to="/offerte">Contact</RouterLink>
       </div>
-      <div class="text-center font-body text-[10px] text-stone-500 md:text-sm">© 2024 Streetmasters Performance Detailing. All Rights Reserved.</div>
+      <div class="text-center font-body text-[10px] text-stone-500 md:text-sm">© 2024–{{ new Date().getFullYear() }} Streetmasters Performance Detailing. All Rights Reserved.</div>
     </div>
   </footer>
 </template>
